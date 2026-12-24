@@ -307,7 +307,33 @@ with map_col:  # Наполняем левую колонку.
         if min_val < max_val:  # Легенда нужна, когда значения различаются.
             colormap.add_to(m)  # Показываем легенду при разных значениях индекса.
 
-        folium.LayerControl().add_to(m)  # Переключатель слоёв.
+        folium.LayerControl().add_to(m) 
+        
+        with control_col:
+            threshold = st.slider(
+                "Порог индекса",
+                min_value=-1.0,
+                max_value=1.0,
+                value=0.0,
+                step=0.05,
+                key="low_index_threshold",
+            )
+            low_cells = results_geo[results_geo["index_score"] < threshold]
+            low_count = len(low_cells)
+            st.caption(f"Ниже порога: {low_count} из {len(results_geo)}")
+
+        if not low_cells.empty:
+            folium.GeoJson(
+                low_cells.to_json(),
+                name="Ячейки ниже порога",
+                style_function=lambda _: {"color": "#253b80", "weight": 4, "fill": False},
+                interactive=False,
+            ).add_to(m)
+
+
+
+
+
         west, south, east, north = results_geo.total_bounds  # Получаем границы гексагонального слоя.
         m.fit_bounds([[south, west], [north, east]], padding=(30, 30), max_zoom=15)  # Подбираем масштаб под результат и оставляем поля по краям.
 
